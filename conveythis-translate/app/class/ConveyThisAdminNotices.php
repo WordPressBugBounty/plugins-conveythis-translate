@@ -108,12 +108,18 @@ class ConveyThisAdminNotices
 
     public function mb_admin_notice_ignore()
     {
-        if (isset($_GET['mb_admin_notice_ignore'])) { //phpcs:ignore
+        // admin_init also runs for logged-out admin-post.php / admin-ajax.php
+        // requests: only an administrator may change this option.
+        if (isset($_GET['mb_admin_notice_ignore']) && current_user_can('manage_options')) { //phpcs:ignore
+            $notice = sanitize_key(wp_unslash($_GET['mb_admin_notice_ignore'])); //phpcs:ignore
             $admin_notices_option = get_option('mb_admin_notice', array());
-            $admin_notices_option[$_GET['mb_admin_notice_ignore']]['dismissed'] = 1; //phpcs:ignore
+            if (!is_array($admin_notices_option)) {
+                $admin_notices_option = array();
+            }
+            $admin_notices_option[$notice]['dismissed'] = 1;
             update_option('mb_admin_notice', $admin_notices_option);
             $query_str = remove_query_arg('mb_admin_notice_ignore');
-            wp_redirect($query_str);
+            wp_safe_redirect($query_str);
             exit;
         }
     }
@@ -121,8 +127,12 @@ class ConveyThisAdminNotices
     public function mb_admin_notice_temp_ignore()
     {
 
-        if (isset($_GET['mb_admin_notice_temp_ignore'])) { //phpcs:ignore
+        if (isset($_GET['mb_admin_notice_temp_ignore']) && current_user_can('manage_options')) { //phpcs:ignore
+            $notice = sanitize_key(wp_unslash($_GET['mb_admin_notice_temp_ignore'])); //phpcs:ignore
             $admin_notices_option = get_option('mb_admin_notice', array());
+            if (!is_array($admin_notices_option)) {
+                $admin_notices_option = array();
+            }
             $current_date = current_time("m/d/Y");
             $date_array = explode('/', $current_date);
             $interval = (isset($_GET['mb_int']) ? filter_var($_GET['mb_int'], FILTER_SANITIZE_NUMBER_INT) : 7); //phpcs:ignore
@@ -130,11 +140,11 @@ class ConveyThisAdminNotices
             $date_array[1] += $interval;
             $new_start = gmdate("m/d/Y", mktime(0, 0, 0, $date_array[0], $date_array[1], $date_array[2]));
 
-            $admin_notices_option[$_GET['mb_admin_notice_temp_ignore']]['start'] = $new_start; //phpcs:ignore
-            $admin_notices_option[$_GET['mb_admin_notice_temp_ignore']]['dismissed'] = 0;//phpcs:ignore
+            $admin_notices_option[$notice]['start'] = $new_start;
+            $admin_notices_option[$notice]['dismissed'] = 0;
             update_option('mb_admin_notice', $admin_notices_option);
             $query_str = remove_query_arg(array('mb_admin_notice_temp_ignore', 'mb_int'));
-            wp_redirect($query_str);
+            wp_safe_redirect($query_str);
             exit;
         }
     }

@@ -4,7 +4,7 @@ Tags: translate, translation, multilingual, language-switcher, localization
 Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 271.6
+Stable tag: 271.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -230,6 +230,11 @@ This plugin relies on the following third-party services. For each one, the data
 **Google sitemap ping** — notifies Google when your translated sitemap changes, so translated pages are discovered and indexed faster. The URL of your translated sitemap is sent to Google's ping endpoint (https://www.google.com/ping) when the sitemap is updated; no personal data is sent. Provided by Google — [Terms of Service](https://policies.google.com/terms), [Privacy Policy](https://policies.google.com/privacy).
 
 == Changelog ==
+= 271.7 =
+* Security fixes. Thanks to Wordfence for the responsible disclosure.
+* Fixed: with SiteGround Speed Optimizer, the original page could be served in a translated language.
+* One address per page: links inside page text now use the main translated address.
+
 = 271.6 =
 * Excluded pages stay excluded when ConveyThis cannot be reached.
 * Fixed: saving settings could delete exclusion and glossary rules.

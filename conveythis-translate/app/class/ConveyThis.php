@@ -37,6 +37,13 @@ class ConveyThis {
      */
     private $original_request_uri_for_slash_canonical = null;
 
+    /**
+     * $_SERVER['REQUEST_URI'] exactly as it was at the top of init() (still
+     * slashed, like WordPress keeps it). translatePage() puts it back when it
+     * is done, see restoreRequestUriForPageCaches().
+     */
+    private $raw_request_uri_before_rewrite = null;
+
     /** "/<site prefix><lang>/" of the current translated request, set in init(). */
     private $translated_lang_prefix = null;
     /** [target, status] of an old-address redirect, sent at template_redirect. */
@@ -2127,7 +2134,10 @@ class ConveyThis {
         register_setting('my-plugin-settings-group', 'conveythis_system_links', 'sanitize_text_field');
         register_setting('my-plugin-settings-group', 'use_trailing_slash', 'sanitize_text_field');
 
-        if (!empty($_REQUEST['page']) && $_REQUEST['page'] == 'convey_this') //phpcs:ignore
+        // admin_init also fires for logged-out requests to admin-post.php and
+        // admin-ajax.php, so ?page=convey_this alone let anyone wipe the
+        // translation cache and make the site call the API four times.
+        if (!empty($_REQUEST['page']) && $_REQUEST['page'] == 'convey_this' && current_user_can('manage_options')) //phpcs:ignore
         {
             if (!empty($this->variables->api_key)) {
                 if (($key = array_search($this->variables->source_language, $this->variables->target_languages)) !== false) { //remove source_language from target_languages
@@ -2353,7 +2363,18 @@ class ConveyThis {
     public function writeDataInBD($from_js = false) {
         $this->print_log("* writeDataInBD()");
         $data = $this->reqOnGetSettingsUser();
+        if (!is_array($data)) {
+            $data = array();
+        }
+        // Only the plugin's own settings come back from the service. Anything
+        // else it returns is skipped: the settings store is reachable with the
+        // public site key, and writing every key that matched an existing option
+        // let it change core options such as users_can_register / default_role.
+        $syncable = $this->syncableOptionNames();
         foreach ($data as $option_name => $new_value) {
+            if (!is_string($option_name) || !isset($syncable[$option_name])) {
+                continue;
+            }
             $current_value = get_option($option_name, 'option_does_not_exist');
             if ($current_value === 'option_does_not_exist') {
                 // style_theme is newer than most installs, so on an update the
@@ -2371,6 +2392,27 @@ class ConveyThis {
         if ($from_js) {
             return $data;
         }
+    }
+
+    /**
+     * Option names writeDataInBD() may take from the service: what this plugin
+     * sends there (buildPluginSettingsPayload) plus the settings it registers.
+     * Never the api_key. Returned as a set (name => true).
+     */
+    private function syncableOptionNames() {
+        $names = array_keys($this->buildPluginSettingsPayload());
+        $names = array_merge($names, array(
+            'style_theme', 'trailing_slash_map',
+            'accept_language', 'alternate', 'blockpages', 'change_direction',
+            'conveythis_clear_cache', 'conveythis_select_region', 'conveythis_seo_brand',
+            'conveythis_seo_enforce_length', 'conveythis_seo_glossary',
+            'conveythis_seo_jsonld_validation', 'conveythis_system_links',
+            'conveythis_translate_emails', 'is_active_domain', 'show_javascript',
+            'target_languages_translations',
+        ));
+        $set = array_fill_keys($names, true);
+        unset($set['api_key']);
+        return $set;
     }
 
     public function getSettingsOnStart($api_key, $from_js) {
@@ -2563,6 +2605,9 @@ class ConveyThis {
         // typed — not the rewritten internal path.
         $this->original_request_uri_for_slash_canonical = isset($_SERVER['REQUEST_URI'])
             ? wp_unslash($_SERVER['REQUEST_URI'])
+            : null;
+        $this->raw_request_uri_before_rewrite = isset($_SERVER['REQUEST_URI'])
+            ? $_SERVER['REQUEST_URI']
             : null;
         if (strpos($_SERVER["REQUEST_URI"], '/wp-json/') !== false) {
             return;
@@ -4475,6 +4520,7 @@ class ConveyThis {
         foreach ($anchors as $a) {
             if ($a->getAttribute('translate') !== 'no' && ($this->variables->url_structure !== "subdomain")) {
                 $href = $a->getAttribute('href');
+                $sourceHref = $href;
                 $wp_content_in_link = preg_match('/\/wp-content\//', $href);
                 if (!$wp_content_in_link) {
                     $parsedHref = parse_url($href);
@@ -4485,13 +4531,22 @@ class ConveyThis {
 
                     if (!$alreadyHasLang) {
                         $newHref = $this->replaceLink($href, $language_code);
-                        if ($href !== $newHref) {
+                        if ($newHref && $href !== $newHref) {
                             $a->setAttribute('href', $newHref);
+                            // Links inside translated text blocks reach only this loop.
+                            // The block below starts again from the source href and adds
+                            // just the /lang/ prefix, overwriting the address replaceLink()
+                            // picked. On sites with "one address per page" turned on, keep
+                            // the list's address instead. Other sites keep today's links.
+                            if ($this->slugMap()->isActive((string) $this->variables->language_code,
+                                    is_array($this->variables->target_languages_translations ?? null) ? $this->variables->target_languages_translations : [])) {
+                                $href = $newHref;
+                            }
                         }
                     }
                 }
                 $href_link = $href;
-                if ($this->is_local_link($href) && (!$this->isPageExcluded($href, $this->variables->exclusions)) && !$wp_content_in_link) {
+                if ($this->is_local_link($href) && (!$this->isPageExcluded($sourceHref, $this->variables->exclusions)) && !$wp_content_in_link) {
                     $this->print_log(">-- " . $href_link);
 
                     // add language code to links inside text segments
@@ -5046,12 +5101,12 @@ class ConveyThis {
                     $sameCaseFolding = (mb_strtolower($source_text, 'UTF-8') === mb_strtolower($translatedNorm, 'UTF-8'));
                 }
                 if ($sameCaseFolding && strcmp($source_text, $translatedNorm) !== 0) {
-                    return $this->restoreTemplateVars($source_text);
+                    return trim((string) $value);
                 }
             }
         }
         if ($this->isTelHrefSegment($source_text)) {
-            return $this->resolveTelHrefTranslation($source_text, $item);
+            return $this->resolveTelHrefTranslation($source_text, $item, $value);
         }
         return $this->restoreTemplateVars(str_replace($source_text, $item['translate_text'], $source_text));
     }
@@ -5068,7 +5123,7 @@ class ConveyThis {
      * - apply translate_text when API returns current_translate === custom|pro
      *   or legacy is_custom / is_manual-style flags on the row
      */
-    private function resolveTelHrefTranslation($sourceText, $item) {
+    private function resolveTelHrefTranslation($sourceText, $item, $originalValue = null) {
         $sourceText = trim((string) $sourceText);
         $translatedRaw = isset($item['translate_text']) ? (string) $item['translate_text'] : '';
         $translatedText = trim(html_entity_decode($translatedRaw));
@@ -5082,6 +5137,13 @@ class ConveyThis {
             return $this->restoreTemplateVars($translatedText);
         }
 
+        // "Keep the source" must give back the value exactly as it came in.
+        // $sourceText is entity-decoded, and for an innerHTML segment the result
+        // is parsed as HTML: a comment "tel: &lt;img onerror=...&gt;" became a
+        // live tag on translated pages.
+        if ($originalValue !== null) {
+            return trim((string) $originalValue);
+        }
         return $this->restoreTemplateVars($sourceText);
     }
 
@@ -5206,7 +5268,54 @@ class ConveyThis {
         return true;
     }
 
-    public function translatePage($content) {
+    /**
+     * Output-buffer callback for translated URLs. Wraps translatePageContent()
+     * and afterwards gives REQUEST_URI back its /lang/ prefix.
+     */
+    public function translatePage($content, $phase = PHP_OUTPUT_HANDLER_FINAL) {
+        try {
+            return $this->translatePageContent($content);
+        } finally {
+            // Only on the last call: if something ob_flush()es mid-page the
+            // later chunks still need the stripped path.
+            if ($phase & PHP_OUTPUT_HANDLER_FINAL) {
+                $this->restoreRequestUriForPageCaches();
+            }
+        }
+    }
+
+    /**
+     * init() strips the /lang/ prefix from REQUEST_URI so WordPress routes
+     * /fr/about/ to the source page. Full-page caches that run after us read
+     * REQUEST_URI to name the cache file: SiteGround Speed Optimizer's file
+     * cache stored the French HTML of /fr/ as the cached copy of /, so every
+     * visitor got the homepage in French (carriekilburn.com, 2026-12-01).
+     * By the time this runs the page is translated and nothing of ours needs
+     * the stripped path any more, so restore what the browser asked for.
+     */
+    /**
+     * 32 hex characters that are new on every request, for the stand-ins of
+     * <script> bodies in translatePageContent(). Never derived from the page.
+     */
+    private function scriptPlaceholderToken() {
+        try {
+            return bin2hex(random_bytes(16));
+        } catch (\Throwable $e) {
+            return md5(uniqid((string) mt_rand(), true) . wp_generate_password(32, true, true));
+        }
+    }
+
+    private function restoreRequestUriForPageCaches() {
+        if (!is_string($this->raw_request_uri_before_rewrite) || $this->raw_request_uri_before_rewrite === '') {
+            return;
+        }
+        if (empty($this->variables->language_code)) {
+            return;
+        }
+        $_SERVER['REQUEST_URI'] = $this->raw_request_uri_before_rewrite;
+    }
+
+    private function translatePageContent($content) {
         $this->print_log("* translatePage()");
         // $this->print_log(gettype($content));
         // $this->print_log("content:");
@@ -5231,18 +5340,27 @@ class ConveyThis {
                 $ldscriptContainer = [];
                 $ldJsonScripts = [];
                 $commentedScripts = [];
+                // Scripts are taken out of the page while it is translated and put
+                // back by string replacement at the end. The stand-in used to be the
+                // bare md5 of the script body, which anyone can compute for a script
+                // the site prints on every page: that text, placed in a comment's
+                // attribute, was replaced with the script body too and broke out of
+                // the attribute (stored XSS, CVE-2026-136518). The stand-in now
+                // carries a random token made for this request only, so it cannot be
+                // known in advance and cannot already be in the page.
+                $scriptToken = $this->scriptPlaceholderToken();
                 if ($this->variables->translate_structured_data) {
-                    $content = preg_replace_callback('#<!--\s*<script([^>]*)>(.*?)</script>\s*-->#s', function ($m) use (&$commentedScripts) {
-                        $key = '__COMMENTED_SCRIPT_' . md5($m[0]) . '__';
+                    $content = preg_replace_callback('#<!--\s*<script([^>]*)>(.*?)</script>\s*-->#s', function ($m) use (&$commentedScripts, $scriptToken) {
+                        $key = '__COMMENTED_SCRIPT_' . $scriptToken . md5($m[0]) . '__';
                         $commentedScripts[$key] = $m[0];
                         return $key;
                     }, $content);
                 }
 
                 // Strip all JS content
-                $content = preg_replace_callback("#<script([^>]*)>(.*?)</script>#s", function ($matches) use (&$scriptContainer, &$ldscriptContainer) {
+                $content = preg_replace_callback("#<script([^>]*)>(.*?)</script>#s", function ($matches) use (&$scriptContainer, &$ldscriptContainer, $scriptToken) {
                     $originalScript = $matches[2];
-                    $scriptKey = md5($originalScript);
+                    $scriptKey = 'CTSCRIPT' . $scriptToken . md5($originalScript);
 
                     $scriptContainer[$scriptKey] = $originalScript;
 
@@ -5268,7 +5386,7 @@ class ConveyThis {
                             // (sameAs, image, logo, contentUrl, …) keep their original URLs.
                             $this->recursiveReplaceLinks($data);
 
-                            $encoded = json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+                            $encoded = json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
                             $ldscriptContainer[$scriptKey] = $encoded;
 
                             return "<script" . $matches[1] . ">" . $scriptKey . "</script>";
@@ -5555,7 +5673,7 @@ class ConveyThis {
                             $this->rewriteInLanguage($jsonData, $this->variables->language_code);
                         }
 
-                        $scriptContainer[$key] = json_encode($jsonData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+                        $scriptContainer[$key] = json_encode($jsonData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
                     }
                     unset($jsonData);
 
