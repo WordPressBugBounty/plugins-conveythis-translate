@@ -56,7 +56,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                         Complete the setup
                     </a>
                     <span>&nbsp;&middot;&nbsp;</span>
-                    <a href="https://support.conveythis.com" target="_blank" rel="noopener">
+                    <a href="https://www.conveythis.com/help" target="_blank" rel="noopener">
                         Contact support
                     </a>
                 </div>

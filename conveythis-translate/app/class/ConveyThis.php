@@ -2039,7 +2039,7 @@ class ConveyThis {
 
     public function row_meta($links, $file) {
         $this->print_log("* row_meta()");
-        $plugin = plugin_basename(__FILE__);
+        $plugin = plugin_basename(CONVEY_PLUGIN_ROOT_PATH . 'index.php');
         if ($plugin == $file) {
             $links[] = '<a href="https://www.conveythis.com/help-center/support-and-resources/?utm_source=widget&utm_medium=wordpress" target="_blank">' . __('FAQ', 'conveythis-translate') . '</a>';
             $links[] = '<a href="https://wordpress.org/support/plugin/conveythis-translate" target="_blank">' . __('Support', 'conveythis-translate') . '</a>';

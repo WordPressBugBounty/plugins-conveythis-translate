@@ -5,10 +5,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
-Plugin Name: ConveyThis AI Multilingual Translation
+Plugin Name: ConveyThis AI Translator – Multilingual Website Translation
 Plugin URI: https://www.conveythis.com/?utm_source=widget&utm_medium=wordpress
-Description: Translate your WordPress site into over 100 languages using professional and instant machine translation technology. ConveyThis will help provide you with an SEO-friendy, multilingual website in minutes with no coding required.
-Version: 271.7
+Description: AI website translator for WordPress. Translate your site into 200+ languages with AI translation and SEO-friendly translated pages, no coding required.
+Version: 271.8
 Requires at least: 5.3
 Requires PHP: 7.4
 Author: ConveyThis Translate Team

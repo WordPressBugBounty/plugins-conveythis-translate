@@ -317,7 +317,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         </form>
     </div>
     <div class="my-5" style="font-size: 14px">
-        <a href="https://wordpress.org/support/plugin/conveythis-translate/reviews/#postform" target="_blank"> Love ConveyThis? Give us 5 stars on WordPress.org </a>
+        <a href="https://wordpress.org/support/plugin/conveythis-translate/reviews/#postform" target="_blank"> Share your experience with ConveyThis in a review on WordPress.org </a>
         <br> If you need any help, you can email us at
         <a href="mailto:support@conveythis.com"> support@conveythis.com</a>. You can also check our
         <a href="https://www.conveythis.com/faqs/?utm_source=widget&utm_medium=wordpress" target="_blank">FAQ</a>

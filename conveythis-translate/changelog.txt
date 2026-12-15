@@ -1,4 +1,11 @@
 == Changelog ==
+= 271.8 =
+* New name: ConveyThis AI Translator – Multilingual Website Translation. Nothing changes in how the plugin works.
+* Tested with WordPress 7.2.
+* Support: ask on the WordPress.org support forum as well as by email.
+* Review prompts ask for an honest review, and the Contact support link opens the ConveyThis help center.
+* Fixed: the FAQ, Support and Rate links under the plugin name on the Plugins screen were missing.
+
 = 271.7 =
 * Security fixes. Thanks to Wordfence for the responsible disclosure.
 * Fixed: with SiteGround Speed Optimizer, the original page could be served in a translated language.

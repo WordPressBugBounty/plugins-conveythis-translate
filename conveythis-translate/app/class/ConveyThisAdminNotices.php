@@ -190,7 +190,7 @@ class ConveyThisAdminNotices
         $notices['conveythis_two_week_review'] = array(
             'title' => 'Leave A ConveyThis Review?',
             'msg' =>
-                'Hello,<br>My name is Alex Buran. I\'m the founder of ConveyThis Translate plugin.<br>If you like this plugin, please write a few words about it at wordpress.org or twitter. Your opinion will help other people.<br>Thank you!'
+                'Hello,<br>My name is Alex Buran. I\'m the founder of ConveyThis Translate plugin.<br>Would you write a few honest words about it at wordpress.org or twitter? Good or bad, your opinion helps other site owners decide.<br>Thank you!'
         ,
             'link' =>
                 '<span class="conveythis-admin-notice"><a href="https://wordpress.org/support/plugin/conveythis-translate/reviews/" target="_blank" class="button button-primary conveythis-admin-notice-link">Rate plugin</a></span>

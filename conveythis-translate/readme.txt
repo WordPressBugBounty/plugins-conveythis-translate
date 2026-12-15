@@ -1,17 +1,17 @@
-=== ConveyThis AI Multilingual Translation ===
+=== ConveyThis AI Translator – Multilingual Website Translation ===
 Contributors: alexburan, conveythis
-Tags: translate, translation, multilingual, language-switcher, localization
+Tags: translator, translate, translation, multilingual, language-switcher
 Requires at least: 5.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 271.7
+Stable tag: 271.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Translate WordPress into 200+ languages. AI translation plugin for multilingual websites — WooCommerce, SEO, hreflang, Google Translate.
+AI website translator for WordPress. Translate into 200+ languages. AI translation plugin for multilingual sites: WooCommerce, SEO, Google Translate.
 == Description ==
 
-**ConveyThis is a WordPress translation plugin** that helps you **translate WordPress** into **200+ languages**. Build a fast, **multilingual** site with **automatic translation** and **AI translation** backed by ConveyThis AI and leading machine translation engines including Google Translate — ideal for **multilingual** WooCommerce stores, blogs, and business sites that need hreflang-ready URLs and SEO-friendly translated pages.
+**ConveyThis is an AI website translator and WordPress translation plugin** that helps you **translate WordPress** into **200+ languages**. Build a fast, **multilingual** site with **automatic translation** and **AI translation** backed by ConveyThis AI and leading machine translation engines including Google Translate — ideal for **multilingual** WooCommerce stores, blogs, and business sites that need hreflang-ready URLs and SEO-friendly translated pages.
 
 ⚡ **Fast, Accurate AI Translations** – Powered by **ConveyThis’** own AI engine, together with leading machine translation engines including **Google Translate**, your website gets high-quality translations instantly. Need perfect wording? Refine them manually or order professional translations directly from your dashboard.
 
@@ -19,12 +19,13 @@ Translate WordPress into 200+ languages. AI translation plugin for multilingual 
 
 💡 **Flexible Plans for Every Website** – Start with the **free plan** — 10,000 words and one language, no card required — or pick a plan that fits your needs. Learn more at [ConveyThis Pricing](https://www.conveythis.com/pricing).
 
-=== What you can do with this WordPress translation plugin ===
+=== What you can do with this WordPress translator ===
 
 * **Translate WordPress site** – Turn any public site **multilingual** in minutes; visitors get the right language without manual copy-pasting.
 * **Translate WooCommerce** – Product pages, cart, checkout, and emails stay consistent across languages for a **multilingual** storefront.
 * **Automatic translation** – New posts and products are picked up and translated on the fly so your **multilingual** content stays current.
 * **AI translation** – Machine translation plus glossary, edits, and optional pros so quality matches your brand on every **multilingual** page.
+* **Website translator for visitors** – A language switcher lets each visitor read your site in their own language.
 
 [youtube https://www.youtube.com/watch?v=SWV_qAhnWp0]
 
@@ -106,7 +107,7 @@ Go to [My Translation](https://app.conveythis.com/domains) in your account to ed
 
 == Translate WordPress into any language ==
 
-ConveyThis Translate supports **200+ languages** 🌍, including major global languages and regional variations:
+The ConveyThis translator supports **200+ languages** 🌍, including major global languages and regional variations:
 
 **Popular languages:** English, Spanish, French, German, Chinese, Japanese, Korean, Arabic, Portuguese, Russian, Italian, Dutch, Ukrainian
 
@@ -157,6 +158,7 @@ ConveyThis Translate provides **instant support** to all users.
 
 You can contact us:
 
+* **WordPress.org support forum:** [wordpress.org/support/plugin/conveythis-translate](https://wordpress.org/support/plugin/conveythis-translate/) – ask in public, so other users can find the answer too
 * **Email:** [support@conveythis.com](mailto:support@conveythis.com)
 
 **Working Hours:**
@@ -167,7 +169,7 @@ We respond to all inquiries within **24 hours on weekdays**.
 
 == Ready to go multilingual with a WordPress translation plugin? ==
 
-Install **ConveyThis Translate** today and **expand your website’s reach globally** with a proven **WordPress translation plugin**.
+Install the **ConveyThis AI translator** today and **expand your website’s reach globally** with a proven **WordPress translation plugin**.
 Choose the plan that fits your business needs and start translating instantly.
 
 ==Useful links==
@@ -184,8 +186,11 @@ Answers to common questions about plugin functionality and usage.
 **_Word Counter Tool_** – [https://www.conveythis.com/tools/website-word-counter](https://www.conveythis.com/tools/website-word-counter)
 Check your website word count to estimate translation costs and plan accordingly.
 
-**_ConveyThis Translate on WordPress.org_** – [https://translate.wordpress.org/projects/wp-plugins/conveythis-translate](https://translate.wordpress.org/projects/wp-plugins/conveythis-translate)
-Official plugin page on WordPress.org for reviews, updates, and community support.
+**_Support forum on WordPress.org_** – [https://wordpress.org/support/plugin/conveythis-translate/](https://wordpress.org/support/plugin/conveythis-translate/)
+Ask a question in public; the answers help other users too.
+
+**_Translate this plugin_** – [https://translate.wordpress.org/projects/wp-plugins/conveythis-translate](https://translate.wordpress.org/projects/wp-plugins/conveythis-translate)
+Help translate the plugin's admin screens into your language.
 
 **_Privacy Policy_** – [https://www.conveythis.com/legal/privacy-policy/](https://www.conveythis.com/legal/privacy-policy/)
 Learn how your data and content are securely handled by ConveyThis.
@@ -230,6 +235,13 @@ This plugin relies on the following third-party services. For each one, the data
 **Google sitemap ping** — notifies Google when your translated sitemap changes, so translated pages are discovered and indexed faster. The URL of your translated sitemap is sent to Google's ping endpoint (https://www.google.com/ping) when the sitemap is updated; no personal data is sent. Provided by Google — [Terms of Service](https://policies.google.com/terms), [Privacy Policy](https://policies.google.com/privacy).
 
 == Changelog ==
+= 271.8 =
+* New name: ConveyThis AI Translator – Multilingual Website Translation. Nothing changes in how the plugin works.
+* Tested with WordPress 7.2.
+* Support: ask on the WordPress.org support forum as well as by email.
+* Review prompts ask for an honest review, and the Contact support link opens the ConveyThis help center.
+* Fixed: the FAQ, Support and Rate links under the plugin name on the Plugins screen were missing.
+
 = 271.7 =
 * Security fixes. Thanks to Wordfence for the responsible disclosure.
 * Fixed: with SiteGround Speed Optimizer, the original page could be served in a translated language.
