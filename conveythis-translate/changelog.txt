@@ -1,4 +1,7 @@
 == Changelog ==
+= 271.9 =
+* Security: the cache-refresh endpoint now validates the page path and language it receives and no longer passes untrusted input to the page lookup.
+
 = 271.8 =
 * New name: ConveyThis AI Translator – Multilingual Website Translation. Nothing changes in how the plugin works.
 * Tested with WordPress 7.2.

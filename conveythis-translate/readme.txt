@@ -4,7 +4,7 @@ Tags: translator, translate, translation, multilingual, language-switcher
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 271.8
+Stable tag: 271.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -235,6 +235,9 @@ This plugin relies on the following third-party services. For each one, the data
 **Google sitemap ping** — notifies Google when your translated sitemap changes, so translated pages are discovered and indexed faster. The URL of your translated sitemap is sent to Google's ping endpoint (https://www.google.com/ping) when the sitemap is updated; no personal data is sent. Provided by Google — [Terms of Service](https://policies.google.com/terms), [Privacy Policy](https://policies.google.com/privacy).
 
 == Changelog ==
+= 271.9 =
+* Security: the cache-refresh endpoint now validates the page path and language it receives and no longer passes untrusted input to the page lookup.
+
 = 271.8 =
 * New name: ConveyThis AI Translator – Multilingual Website Translation. Nothing changes in how the plugin works.
 * Tested with WordPress 7.2.
