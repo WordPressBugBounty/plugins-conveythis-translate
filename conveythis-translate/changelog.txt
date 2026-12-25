@@ -1,4 +1,7 @@
 == Changelog ==
+= 272.0 =
+* Settings text corrected: redirecting visitors to their browser language is available on the Starter plan and higher. Nothing changes in how the plugin works.
+
 = 271.9 =
 * Security: the cache-refresh endpoint now validates the page path and language it receives and no longer passes untrusted input to the page lookup.
 

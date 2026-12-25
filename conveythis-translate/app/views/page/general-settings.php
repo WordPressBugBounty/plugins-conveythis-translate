@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
     <div class="form-group">
         <div class="subtitle">Redirect visitors to translated pages automatically based on user browser's settings.</div>
-        <label class="hide-paid" for="">This feature is not available on Free and Starter plans. If you want to use this feature, please <a href="https://app.conveythis.com/dashboard/pricing/?utm_source=widget&utm_medium=wordpress" target="_blank" class="grey">upgrade your plan</a>.</label>
+        <label class="hide-paid" for="">This feature is available on the Starter plan and higher. If you want to use this feature, please <a href="https://app.conveythis.com/dashboard/pricing/?utm_source=widget&utm_medium=wordpress" target="_blank" class="grey">upgrade your plan</a>.</label>
         <div class="radio-block paid-function">
             <div class="form-check">
                 <input type="radio" class="form-check-input me-2" id="auto_translate_yes" name="auto_translate" value="1" <?php echo $this->variables->auto_translate == 1 ? 'checked' : '' ?>>
